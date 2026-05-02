@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Superstore Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --border: #ececec;
+    --border-strong: #d8d8d8;
+    --text: #111111;
+    --text-muted: #6b7280;
+    --text-soft: #9ca3af;
+    --accent: #111111;
+    --accent-soft: #f3f4f6;
+    --positive: #047857;
+    --negative: #b91c1c;
+    --chart-1: #111111;
+    --chart-2: #9ca3af;
+    --chart-3: #6366f1;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1280px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  header.top { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+  header.top h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+  header.top .meta { color: var(--text-muted); font-size: 12px; }
+  header.top .meta span + span::before { content: "·"; margin: 0 6px; color: var(--text-soft); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .kpi .label { color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+  .kpi .value { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+  .kpi .delta { margin-top: 6px; font-size: 12px; font-weight: 500; }
+  .kpi .delta.up { color: var(--positive); }
+  .kpi .delta.down { color: var(--negative); }
+  .kpi .delta.neutral { color: var(--text-muted); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (min-width: 900px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 4px;
+    letter-spacing: -0.005em;
+  }
+  .card .sub {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+  .chart-wrap { position: relative; height: 280px; }
+  .chart-wrap.tall { height: 340px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 12px;
+    cursor: pointer;
+    user-select: none;
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    white-space: nowrap;
+  }
+  thead th:hover { color: var(--text); }
+  thead th.sorted::after { content: " ↑"; color: var(--text-soft); }
+  thead th.sorted.desc::after { content: " ↓"; }
+  tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  tbody tr:hover { background: var(--accent-soft); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.neg { color: var(--negative); }
+
+  .table-scroll { max-height: 540px; overflow: auto; }
+
+  footer {
+    margin-top: 40px;
+    color: var(--text-soft);
+    font-size: 11px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="top">
+    <h1>Superstore Dashboard</h1>
+    <div class="meta">
+      <span>4000 rows</span>
+      <span>2023-01-01 → 2026-04-30</span>
+      <span>Updated 2026-05-02 21:14 UTC</span>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    
+    <div class="kpi">
+      <div class="label">Total Sales (12m)</div>
+      <div class="value">$2,682,086</div>
+      
+        
+        
+        
+        
+        
+          <div class="delta down">▼ -13.7% vs prev 12m</div>
+        
+      
+    </div>
+    
+    <div class="kpi">
+      <div class="label">Total Profit (12m)</div>
+      <div class="value">$419,207</div>
+      
+        
+        
+        
+        
+        
+          <div class="delta down">▼ -13.9% vs prev 12m</div>
+        
+      
+    </div>
+    
+    <div class="kpi">
+      <div class="label">Profit Margin</div>
+      <div class="value">15.6%</div>
+      
+        
+        
+        
+        
+        
+          <div class="delta down">▼ -0.0 pp vs prev 12m</div>
+        
+      
+    </div>
+    
+    <div class="kpi">
+      <div class="label">Orders (12m)</div>
+      <div class="value">1,189</div>
+      
+        
+        
+        
+        
+        
+          <div class="delta down">▼ -2.9% vs prev 12m</div>
+        
+      
+    </div>
+    
+    <div class="kpi">
+      <div class="label">Avg Order Value</div>
+      <div class="value">$2,256</div>
+      
+        
+        
+        
+        
+        
+          <div class="delta down">▼ -11.1% vs prev 12m</div>
+        
+      
+    </div>
+    
+  </section>
+
+  <section class="card" style="margin-bottom:16px;">
+    <h2>Sales &amp; Profit trend</h2>
+    <div class="sub">Monthly totals, last 24 months</div>
+    <div class="chart-wrap tall"><canvas id="chart-trend"></canvas></div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Sales by Category</h2>
+      <div class="sub">Total revenue by product category</div>
+      <div class="chart-wrap"><canvas id="chart-category"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Sales by Region</h2>
+      <div class="sub">US regional breakdown</div>
+      <div class="chart-wrap"><canvas id="chart-region"></canvas></div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Top 10 Sub-Categories</h2>
+      <div class="sub">Highest-grossing product groups</div>
+      <div class="chart-wrap tall"><canvas id="chart-subcategory"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Top 10 States</h2>
+      <div class="sub">By total sales</div>
+      <div class="chart-wrap tall"><canvas id="chart-state"></canvas></div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Sales by Segment</h2>
+      <div class="sub">Customer segment</div>
+      <div class="chart-wrap"><canvas id="chart-segment"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Sales by Ship Mode</h2>
+      <div class="sub">Delivery class breakdown</div>
+      <div class="chart-wrap"><canvas id="chart-shipmode"></canvas></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Top 50 Orders</h2>
+    <div class="sub">Click any header to sort</div>
+    <div class="table-scroll">
+      <table id="orders">
+        <thead>
+          <tr>
+            <th data-key="order_id">Order ID</th>
+            <th data-key="date">Date</th>
+            <th data-key="customer">Customer</th>
+            <th data-key="region">Region</th>
+            <th data-key="category">Category</th>
+            <th data-key="sales" class="num">Sales</th>
+            <th data-key="profit" class="num">Profit</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr>
+            <td>US-2025-101429</td>
+            <td>2025-10-12</td>
+            <td>Customer 217</td>
+            <td>South</td>
+            <td>Technology</td>
+            <td class="num">$22,339.08</td>
+            <td class="num ">$3,568.17</td>
+          </tr>
+          
+          <tr>
+            <td>US-2023-102961</td>
+            <td>2023-02-17</td>
+            <td>Customer 600</td>
+            <td>Central</td>
+            <td>Technology</td>
+            <td class="num">$22,126.07</td>
+            <td class="num ">$4,946.06</td>
+          </tr>
+          
+          <tr>
+            <td>US-2024-102228</td>
+            <td>2024-06-29</td>
+            <td>Customer 168</td>
+            <td>West</td>
+            <td>Technology</td>
+            <td class="num">$21,980.22</td>
+            <td class="num ">$6,491.23</td>
+          </tr>
+          
+          <tr>
+            <td>US-2025-100272</td>
+            <td>2025-06-10</td>
+            <td>Customer 674</td>
+            <td>East</td>
+            <td>Technology</td>
+            <td class="num">$21,945.43</td>
+            <td class="num ">$3,342.74</td>
+          </tr>
+          
+          <tr>
+            <td>US-2023-102482</td>
+            <td>2023-08-18</td>
+            <td>Customer 149</td>
+            <td>South</td>
+            <td>Technology</td>
+            <td class="num">$21,603.22</td>
+            <td class="num ">$6,674.61</td>
+          </tr>
+          
+          <tr>
+            <td>US-2026-100375</td>
+            <td>2026-03-03</td>
+            <td>Customer 438</td>
+            <td>East</td>
+            <td>Technology</td>
+            <td class="num">$21,430.50</td>
+            <td class="num ">$3,112.64</td>
+          </tr>
+          
+          <tr>
+            <td>US-2024-102684</td>
+            <td>2024-06-17</td>
+            <td>Customer 361</td>
+            <td>West</td>
+            <td>Technology</td>
+            <td class="num">$20,274.38</td>
+            <td class="num ">$3,318.07</td>
+          </tr>
+          
+          <tr>
+            <td>US-2024-102657</td>
+            <td>2024-12-17</td>
+            <td>Customer 343</td>
+            <td>South</td>
+            <td>Technology</td>
+            <td class="num">$20,019.60</td>
+            <td class="num ">$5,776.50</td>
+          </tr>
+          
+          <tr>
+            <td>US-2026-101503</td>
+            <td>2026-02-13</td>
+            <td>Customer 178</td>
+            <td>Central</td>
+            <td>Technology</td>
+            <td class="num">$19,981.94</td>
+            <td class="num ">$4,123.64</td>
+          </tr>
+          
+          <tr>
+            <td>US-2023-103754</td>
+            <td>2023-12-21</td>
+            <td>Customer 289</td>
+            <td>South</td>
+            <td>Technology</td>
+            <td class="num">$19,856.58</td>
+            <td class="num ">$4,414.11</td>
+          </tr>
+          
+          <tr>
+            <td>US-2023-102032</td>
+            <td>2023-02-18</td>
+            <td>Customer 400</td>
+            <td>East</td>
+            <td>Technology</td>
+            <td class="num">$19,785.93</td>
+            <td class="num ">$3,770.76</td>
+          </tr>
+          
+          <tr>
+            <td>US-2026-100911</td>
+            <td>2026-03-05</td>
+            <td>Customer 62</td>
+            <td>South</td>
+            <td>Technology</td>
+            <td class="num">$19,702.94</td>
+            <td class="num ">$5,111.42</td>
+          </tr>
+          
+          <tr>
+            <td>US-2024-103117</td>
+            <td>2024-10-31</td>
+            <td>Customer 344</td>
+            <td>East</td>
+            <td>Technology</td>
+            <td class="num">$19,650.53</td>
+            <td class="num ">$4,328.71</td>
+          </tr>
+          
+          <tr>
+            <td>US-2023-100538</td>
+            <td>2023-03-14</td>
+            <td>Customer 741</td>
+            <td>East</td>
+            <td>Technology</td>
+            <td class="num">$19,644.53</td>
+            <td class="num ">$3,464.48</td>
+          </tr>
+          
+          <tr>
+            <td>US-2023-103522</td>
+            <td>2023-08-10</td>
+            <td>Customer 149</td>
+            <td>Central</td>
+            <td>Technology</td>
+            <td class="num">$19,385.33</td>
+            <td class="num ">$4,043.76</td>
+          </tr>
+          
+          <tr>
+            <td>US-2023-102798</td>
+            <td>2023-05-11</td>
+            <td>Customer 670</td>
+            <td>East</td>
+            <td>Technology</td>
+            <td class="num">$19,166.08</td>
+            <td class="num ">$2,902.43</td>
+          </tr>
+          
+          <tr>
+            <td>US-2025-101709</td>
+            <td>2025-03-03</td>
+            <td>Customer 291</td>
+            <td>West</td>
+            <td>Technology</td>
+            <td class="num">$19,005.07</td>
+            <td class="num ">$5,898.06</td>
+          </tr>
+          
+          <tr>
+            <td>US-2023-101875</td>
+            <td>2023-01-29</td>
+            <td>Customer 434</td>
+            <td>Central</td>
+            <td>Technology</td>
+            <td class="num">$18,949.98</td>
+            <td class="num ">$6,541.36</td>
+          </tr>
+          
+          <tr>
+            <td>US-2025-102655</td>
+            <td>2025-12-11</td>
+            <td>Customer 98</td>
+            <td>East</td>
+            <td>Technology</td>
+            <td class="num">$18,454.86</td>
+            <td class="num ">$5,491.15</td>
+          </tr>
+          
+          <tr>
+            <td>US-2026-103849</td>
+            <td>2026-02-08</td>
+            <td>Customer 648</td>
+            <td>Central</td>
+            <td>Technology</td>
+            <td class="num">$18,412.50</td>
+            <td class="num ">$5,337.46</td>
+          </tr>
+          
+          <tr>
+            <td>US-2023-101398</td>
+            <td>2023-02-21</td>
+            <td>Customer 455</td>
+            <td>West</td>
+            <td>Technology</td>
+            <td class="num">$18,195.34</td>
+            <td class="num ">$3,464.35</td>
+          </tr>
+          
+          <tr>
+            <td>US-2023-100075</td>
+            <td>2023-10-04</td>
+            <td>Customer 672</td>
+            <td>East</td>
+            <td>Technology</td>
+            <td class="num">$17,809.10</td>
+            <td class="num ">$2,801.80</td>
+          </tr>
+          
+          <tr>
+            <td>US-2024-101268</td>
+            <td>2024-09-23</td>
+            <td>Customer 715</td>
+            <td>Central</td>
+            <td>Furniture</td>
+            <td class="num">$17,748.66</td>
+            <td class="num ">$5,532.29</td>
+          </tr>
+          
+          <tr>
+            <td>US-2025-102685</td>
+            <td>2025-03-04</td>
+            <td>Customer 154</td>
+            <td>West</td>
+            <td>Technology</td>
+            <td class="num">$17,742.05</td>
+            <td class="num ">$4,713.10</td>
+          </tr>
+          
+          <tr>
+            <td>US-2024-102080</td>
+            <td>2024-06-22</td>
+            <td>Customer 109</td>
+            <td>East</td>
+            <td>Furniture</td>
+            <td class="num">$17,563.05</td>
+            <td class="num ">$3,709.77</td>
+          </tr>
+          
+          <tr>
+            <td>US-2025-103260</td>
+            <td>2025-09-20</td>
+            <td>Customer 742</td>
+            <td>Central</td>
+            <td>Furniture</td>
+            <td class="num">$17,492.29</td>
+            <td class="num ">$4,029.63</td>
+          </tr>
+          
+          <tr>
+            <td>US-2025-102722</td>
+            <td>2025-10-08</td>
+            <td>Customer 399</td>
+            <td>West</td>
+            <td>Technology</td>
+            <td class="num">$17,367.73</td>
+            <td class="num ">$4,113.81</td>
+          </tr>
+          
+          <tr>
+            <td>US-2024-102122</td>
+            <td>2024-05-06</td>
+            <td>Customer 427</td>
+            <td>Central</td>
+            <td>Furniture</td>
+            <td class="num">$17,285.04</td>
+            <td class="num ">$3,445.22</td>
+          </tr>
+          
+          <tr>
+            <td>US-2024-100309</td>
+            <td>2024-08-12</td>
+            <td>Customer 525</td>
+            <td>West</td>
+            <td>Technology</td>
+            <td class="num">$17,258.42</td>
+            <td class="num ">$3,582.37</td>
+          </tr>
+          
+          <tr>
+            <td>US-2023-102829</td>
+            <td>2023-02-02</td>
+            <td>Customer 373</td>
+            <td>South</td>
+            <td>Furniture</td>
+            <td class="num">$17,074.24</td>
+            <td class="num ">$4,184.73</td>
+          </tr>
+          
+          <tr>
+            <td>US-2024-100544</td>
+            <td>2024-05-21</td>
+            <td>Customer 156</td>
+            <td>South</td>
+            <td>Technology</td>
+            <td class="num">$17,061.65</td>
+            <td class="num ">$2,609.55</td>
+          </tr>
+          
+          <tr>
+            <td>US-2025-101798</td>
+            <td>2025-05-11</td>
+            <td>Customer 462</td>
+            <td>West</td>
+            <td>Technology</td>
+            <td class="num">$17,007.02</td>
+            <td class="num ">$4,178.00</td>
+          </tr>
+          
+          <tr>
+            <td>US-2023-101860</td>
+            <td>2023-09-03</td>
+            <td>Customer 278</td>
+            <td>West</td>
+            <td>Technology</td>
+            <td class="num">$16,720.92</td>
+            <td class="num ">$1,735.15</td>
+          </tr>
+          
+          <tr>
+            <td>US-2024-102744</td>
+            <td>2024-10-15</td>
+            <td>Customer 287</td>
+            <td>South</td>
+            <td>Technology</td>
+            <td class="num">$16,717.58</td>
+            <td class="num ">$3,672.64</td>
+          </tr>
+          
+          <tr>
+            <td>US-2024-101528</td>
+            <td>2024-11-10</td>
+            <td>Customer 45</td>
+            <td>East</td>
+            <td>Technology</td>
+            <td class="num">$16,637.47</td>
+            <td class="num ">$5,745.47</td>
+          </tr>
+          
+          <tr>
+            <td>US-2025-101396</td>
+            <td>2025-07-12</td>
+            <td>Customer 232</td>
+            <td>South</td>
+            <td>Furniture</td>
+            <td class="num">$16,444.56</td>
+            <td class="num ">$3,805.28</td>
+          </tr>
+          
+          <tr>
+            <td>US-2024-101397</td>
+            <td>2024-08-14</td>
+            <td>Customer 666</td>
+            <td>South</td>
+            <td>Technology</td>
+            <td class="num">$16,418.02</td>
+            <td class="num ">$3,291.24</td>
+          </tr>
+          
+          <tr>
+            <td>US-2026-101977</td>
+            <td>2026-01-06</td>
+            <td>Customer 168</td>
+            <td>South</td>
+            <td>Technology</td>
+            <td class="num">$16,409.75</td>
+            <td class="num ">$2,388.74</td>
+          </tr>
+          
+          <tr>
+            <td>US-2026-103463</td>
+            <td>2026-01-26</td>
+            <td>Customer 729</td>
+            <td>Central</td>
+            <td>Technology</td>
+            <td class="num">$16,339.72</td>
+            <td class="num ">$3,570.25</td>
+          </tr>
+          
+          <tr>
+            <td>US-2023-103601</td>
+            <td>2023-12-15</td>
+            <td>Customer 313</td>
+            <td>West</td>
+            <td>Technology</td>
+            <td class="num">$16,138.97</td>
+            <td class="num ">$2,971.73</td>
+          </tr>
+          
+          <tr>
+            <td>US-2023-103692</td>
+            <td>2023-06-28</td>
+            <td>Customer 195</td>
+            <td>West</td>
+            <td>Technology</td>
+            <td class="num">$16,126.88</td>
+            <td class="num ">$3,024.21</td>
+          </tr>
+          
+          <tr>
+            <td>US-2025-102493</td>
+            <td>2025-01-11</td>
+            <td>Customer 793</td>
+            <td>South</td>
+            <td>Technology</td>
+            <td class="num">$16,059.86</td>
+            <td class="num ">$1,408.97</td>
+          </tr>
+          
+          <tr>
+            <td>US-2024-101857</td>
+            <td>2024-08-01</td>
+            <td>Customer 189</td>
+            <td>West</td>
+            <td>Technology</td>
+            <td class="num">$16,008.12</td>
+            <td class="num ">$4,968.96</td>
+          </tr>
+          
+          <tr>
+            <td>US-2025-100906</td>
+            <td>2025-10-03</td>
+            <td>Customer 490</td>
+            <td>East</td>
+            <td>Furniture</td>
+            <td class="num">$15,932.33</td>
+            <td class="num ">$4,644.12</td>
+          </tr>
+          
+          <tr>
+            <td>US-2023-102857</td>
+            <td>2023-11-20</td>
+            <td>Customer 75</td>
+            <td>Central</td>
+            <td>Technology</td>
+            <td class="num">$15,931.96</td>
+            <td class="num ">$3,803.38</td>
+          </tr>
+          
+          <tr>
+            <td>US-2024-101788</td>
+            <td>2024-04-14</td>
+            <td>Customer 678</td>
+            <td>East</td>
+            <td>Technology</td>
+            <td class="num">$15,910.48</td>
+            <td class="num neg">$-594.49</td>
+          </tr>
+          
+          <tr>
+            <td>US-2025-102143</td>
+            <td>2025-08-10</td>
+            <td>Customer 296</td>
+            <td>East</td>
+            <td>Technology</td>
+            <td class="num">$15,902.20</td>
+            <td class="num ">$2,445.06</td>
+          </tr>
+          
+          <tr>
+            <td>US-2023-101801</td>
+            <td>2023-01-27</td>
+            <td>Customer 772</td>
+            <td>South</td>
+            <td>Technology</td>
+            <td class="num">$15,760.07</td>
+            <td class="num ">$3,927.87</td>
+          </tr>
+          
+          <tr>
+            <td>US-2024-103929</td>
+            <td>2024-12-15</td>
+            <td>Customer 662</td>
+            <td>Central</td>
+            <td>Furniture</td>
+            <td class="num">$15,595.36</td>
+            <td class="num ">$2,748.31</td>
+          </tr>
+          
+          <tr>
+            <td>US-2025-103425</td>
+            <td>2025-04-29</td>
+            <td>Customer 717</td>
+            <td>Central</td>
+            <td>Furniture</td>
+            <td class="num">$15,557.68</td>
+            <td class="num ">$3,073.90</td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Built with pandas + Chart.js · Static site — refreshes daily via GitHub Actions</footer>
+</div>
+
+<script>
+const PAYLOAD = {"trend": {"labels": ["May 2024", "Jun 2024", "Jul 2024", "Aug 2024", "Sep 2024", "Oct 2024", "Nov 2024", "Dec 2024", "Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026"], "sales": [218928.71, 240907.04, 228674.23, 292087.53, 272606.36, 354708.22, 168301.96, 255565.62, 315928.02, 219924.64, 275764.72, 265782.34, 194714.06, 213887.24, 201555.97, 291398.45, 240599.53, 259102.64, 170973.41, 255414.86, 233236.59, 214780.2, 229118.24, 177305.24], "profit": [30445.0, 46093.47, 30158.36, 45077.34, 37741.25, 46989.45, 28661.02, 34117.84, 49089.9, 45757.98, 51545.7, 40964.37, 25307.98, 33681.32, 29027.15, 48447.16, 25688.99, 42947.94, 34710.06, 30953.41, 46216.27, 42600.31, 35714.67, 23911.76]}, "by_category": {"labels": ["Technology", "Furniture", "Office Supplies"], "sales": [4634643.56, 3482244.92, 1386911.8], "profit": [717739.7, 558925.85, 225537.05]}, "by_subcategory": {"labels": ["Copiers", "Phones", "Machines", "Accessories", "Chairs", "Tables", "Bookcases", "Furnishings", "Paper", "Art"], "sales": [1187617.0, 1160721.36, 1159694.08, 1126611.12, 892950.24, 891644.4, 863600.3, 834049.98, 194997.65, 155233.06], "profit": [185348.77, 162771.35, 218203.67, 151415.91, 148064.92, 144052.91, 144706.48, 122101.54, 34526.69, 25859.78]}, "by_region": {"labels": ["West", "East", "South", "Central"], "sales": [2535673.87, 2441137.25, 2396019.97, 2130969.2], "profit": [396085.77, 400466.32, 366850.78, 338799.74]}, "by_segment": {"labels": ["Consumer", "Corporate", "Home Office"], "sales": [4721623.38, 2967911.85, 1814265.06], "profit": [758172.71, 465918.74, 278111.15]}, "by_state": {"labels": ["Pennsylvania", "Ohio", "Kentucky", "Nevada", "Tennessee", "Arizona", "Oregon", "Washington", "Louisiana", "California"], "sales": [618229.98, 540066.19, 530861.94, 529156.97, 517078.52, 511904.88, 507454.39, 503418.02, 496626.47, 483739.62], "profit": [96336.34, 84743.81, 86098.33, 74046.51, 85995.42, 76703.73, 79774.96, 78490.49, 71292.33, 87070.08]}, "by_shipmode": {"labels": ["Standard Class", "Second Class", "First Class", "Same Day"], "sales": [5576747.29, 1990835.79, 1320081.52, 616135.69], "profit": [904807.88, 274386.36, 212411.72, 110596.65]}};
+
+const fmtUSD = (v) => "$" + (v).toLocaleString("en-US", { maximumFractionDigits: 0 });
+const baseFont = { family: '-apple-system, BlinkMacSystemFont, Inter, sans-serif', size: 11 };
+
+Chart.defaults.font = baseFont;
+Chart.defaults.color = "#6b7280";
+Chart.defaults.borderColor = "#ececec";
+
+function lineChart(id, labels, sales, profit) {
+  return new Chart(document.getElementById(id), {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        { label: "Sales", data: sales, borderColor: "#111111", backgroundColor: "rgba(17,17,17,0.06)", fill: true, tension: 0.3, pointRadius: 0, borderWidth: 2 },
+        { label: "Profit", data: profit, borderColor: "#6366f1", backgroundColor: "transparent", tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [4, 4] },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: "bottom", labels: { boxWidth: 10, boxHeight: 10, padding: 14 } },
+        tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmtUSD(c.parsed.y)}` } },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true } },
+        y: { grid: { color: "#f1f1f1" }, ticks: { callback: (v) => fmtUSD(v) } },
+      },
+    },
+  });
+}
+
+function barChart(id, labels, values, { horizontal = false, colorByPositive = false } = {}) {
+  const colors = colorByPositive
+    ? values.map(v => v >= 0 ? "#111111" : "#b91c1c")
+    : "#111111";
+  return new Chart(document.getElementById(id), {
+    type: "bar",
+    data: { labels, datasets: [{ data: values, backgroundColor: colors, borderRadius: 4, barThickness: horizontal ? 14 : "flex", maxBarThickness: 28 }] },
+    options: {
+      indexAxis: horizontal ? "y" : "x",
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (c) => fmtUSD(c.parsed[horizontal ? "x" : "y"]) } },
+      },
+      scales: horizontal
+        ? { x: { grid: { color: "#f1f1f1" }, ticks: { callback: (v) => fmtUSD(v) } }, y: { grid: { display: false } } }
+        : { x: { grid: { display: false } }, y: { grid: { color: "#f1f1f1" }, ticks: { callback: (v) => fmtUSD(v) } } },
+    },
+  });
+}
+
+function donutChart(id, labels, values) {
+  const palette = ["#111111", "#6366f1", "#9ca3af", "#d1d5db", "#374151"];
+  return new Chart(document.getElementById(id), {
+    type: "doughnut",
+    data: { labels, datasets: [{ data: values, backgroundColor: labels.map((_, i) => palette[i % palette.length]), borderWidth: 0 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: "62%",
+      plugins: {
+        legend: { position: "right", labels: { boxWidth: 10, boxHeight: 10, padding: 10 } },
+        tooltip: { callbacks: { label: (c) => `${c.label}: ${fmtUSD(c.parsed)}` } },
+      },
+    },
+  });
+}
+
+// Render charts
+lineChart("chart-trend", PAYLOAD.trend.labels, PAYLOAD.trend.sales, PAYLOAD.trend.profit);
+barChart("chart-category", PAYLOAD.by_category.labels, PAYLOAD.by_category.sales);
+donutChart("chart-region", PAYLOAD.by_region.labels, PAYLOAD.by_region.sales);
+barChart("chart-subcategory", PAYLOAD.by_subcategory.labels, PAYLOAD.by_subcategory.sales, { horizontal: true });
+barChart("chart-state", PAYLOAD.by_state.labels, PAYLOAD.by_state.sales, { horizontal: true });
+donutChart("chart-segment", PAYLOAD.by_segment.labels, PAYLOAD.by_segment.sales);
+barChart("chart-shipmode", PAYLOAD.by_shipmode.labels, PAYLOAD.by_shipmode.sales);
+
+// Sortable table
+(function () {
+  const table = document.getElementById("orders");
+  if (!table) return;
+  const tbody = table.querySelector("tbody");
+  const headers = table.querySelectorAll("th[data-key]");
+  let sortKey = null, sortDesc = true;
+
+  function parseCell(td, isNum) {
+    const t = td.textContent.trim();
+    if (isNum) return parseFloat(t.replace(/[$,]/g, ""));
+    return t.toLowerCase();
+  }
+  function rerender() {
+    const rows = Array.from(tbody.querySelectorAll("tr"));
+    const idx = Array.from(headers).findIndex(h => h.dataset.key === sortKey);
+    const isNum = headers[idx].classList.contains("num");
+    rows.sort((a, b) => {
+      const A = parseCell(a.cells[idx], isNum), B = parseCell(b.cells[idx], isNum);
+      if (A < B) return sortDesc ? 1 : -1;
+      if (A > B) return sortDesc ? -1 : 1;
+      return 0;
+    });
+    rows.forEach(r => tbody.appendChild(r));
+    headers.forEach(h => { h.classList.remove("sorted", "desc"); if (h.dataset.key === sortKey) { h.classList.add("sorted"); if (sortDesc) h.classList.add("desc"); } });
+  }
+  headers.forEach(h => h.addEventListener("click", () => {
+    if (sortKey === h.dataset.key) sortDesc = !sortDesc; else { sortKey = h.dataset.key; sortDesc = true; }
+    rerender();
+  }));
+})();
+</script>
+</body>
+</html>

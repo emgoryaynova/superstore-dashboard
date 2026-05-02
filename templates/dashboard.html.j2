@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Superstore Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --border: #ececec;
+    --border-strong: #d8d8d8;
+    --text: #111111;
+    --text-muted: #6b7280;
+    --text-soft: #9ca3af;
+    --accent: #111111;
+    --accent-soft: #f3f4f6;
+    --positive: #047857;
+    --negative: #b91c1c;
+    --chart-1: #111111;
+    --chart-2: #9ca3af;
+    --chart-3: #6366f1;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1280px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  header.top { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+  header.top h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+  header.top .meta { color: var(--text-muted); font-size: 12px; }
+  header.top .meta span + span::before { content: "·"; margin: 0 6px; color: var(--text-soft); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .kpi .label { color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+  .kpi .value { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+  .kpi .delta { margin-top: 6px; font-size: 12px; font-weight: 500; }
+  .kpi .delta.up { color: var(--positive); }
+  .kpi .delta.down { color: var(--negative); }
+  .kpi .delta.neutral { color: var(--text-muted); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (min-width: 900px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 4px;
+    letter-spacing: -0.005em;
+  }
+  .card .sub {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+  .chart-wrap { position: relative; height: 280px; }
+  .chart-wrap.tall { height: 340px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 12px;
+    cursor: pointer;
+    user-select: none;
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    white-space: nowrap;
+  }
+  thead th:hover { color: var(--text); }
+  thead th.sorted::after { content: " ↑"; color: var(--text-soft); }
+  thead th.sorted.desc::after { content: " ↓"; }
+  tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  tbody tr:hover { background: var(--accent-soft); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.neg { color: var(--negative); }
+
+  .table-scroll { max-height: 540px; overflow: auto; }
+
+  footer {
+    margin-top: 40px;
+    color: var(--text-soft);
+    font-size: 11px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="top">
+    <h1>Superstore Dashboard</h1>
+    <div class="meta">
+      <span>{{ row_count|int }} rows</span>
+      <span>{{ date_min }} → {{ date_max }}</span>
+      <span>Updated {{ generated_at }}</span>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    {% for k in kpis %}
+    <div class="kpi">
+      <div class="label">{{ k.label }}</div>
+      <div class="value">{{ k.value }}</div>
+      {% if k.delta is not none %}
+        {% set is_abs = k.delta_is_abs|default(false) %}
+        {% set d = k.delta %}
+        {% set cls = 'up' if d > 0 else ('down' if d < 0 else 'neutral') %}
+        {% set arrow = '▲' if d > 0 else ('▼' if d < 0 else '·') %}
+        {% if is_abs %}
+          <div class="delta {{ cls }}">{{ arrow }} {{ '%+.1f' % (d * 100) }} pp vs prev 12m</div>
+        {% else %}
+          <div class="delta {{ cls }}">{{ arrow }} {{ '%+.1f' % (d * 100) }}% vs prev 12m</div>
+        {% endif %}
+      {% else %}
+        <div class="delta neutral">— no prior period</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+
+  <section class="card" style="margin-bottom:16px;">
+    <h2>Sales &amp; Profit trend</h2>
+    <div class="sub">Monthly totals, last 24 months</div>
+    <div class="chart-wrap tall"><canvas id="chart-trend"></canvas></div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Sales by Category</h2>
+      <div class="sub">Total revenue by product category</div>
+      <div class="chart-wrap"><canvas id="chart-category"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Sales by Region</h2>
+      <div class="sub">US regional breakdown</div>
+      <div class="chart-wrap"><canvas id="chart-region"></canvas></div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Top 10 Sub-Categories</h2>
+      <div class="sub">Highest-grossing product groups</div>
+      <div class="chart-wrap tall"><canvas id="chart-subcategory"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Top 10 States</h2>
+      <div class="sub">By total sales</div>
+      <div class="chart-wrap tall"><canvas id="chart-state"></canvas></div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Sales by Segment</h2>
+      <div class="sub">Customer segment</div>
+      <div class="chart-wrap"><canvas id="chart-segment"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Sales by Ship Mode</h2>
+      <div class="sub">Delivery class breakdown</div>
+      <div class="chart-wrap"><canvas id="chart-shipmode"></canvas></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Top 50 Orders</h2>
+    <div class="sub">Click any header to sort</div>
+    <div class="table-scroll">
+      <table id="orders">
+        <thead>
+          <tr>
+            <th data-key="order_id">Order ID</th>
+            <th data-key="date">Date</th>
+            <th data-key="customer">Customer</th>
+            <th data-key="region">Region</th>
+            <th data-key="category">Category</th>
+            <th data-key="sales" class="num">Sales</th>
+            <th data-key="profit" class="num">Profit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in table %}
+          <tr>
+            <td>{{ r.order_id }}</td>
+            <td>{{ r.date }}</td>
+            <td>{{ r.customer }}</td>
+            <td>{{ r.region }}</td>
+            <td>{{ r.category }}</td>
+            <td class="num">${{ '{:,.2f}'.format(r.sales) }}</td>
+            <td class="num {{ 'neg' if r.profit < 0 else '' }}">${{ '{:,.2f}'.format(r.profit) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Built with pandas + Chart.js · Static site — refreshes daily via GitHub Actions</footer>
+</div>
+
+<script>
+const PAYLOAD = {{ payload_json|safe }};
+
+const fmtUSD = (v) => "$" + (v).toLocaleString("en-US", { maximumFractionDigits: 0 });
+const baseFont = { family: '-apple-system, BlinkMacSystemFont, Inter, sans-serif', size: 11 };
+
+Chart.defaults.font = baseFont;
+Chart.defaults.color = "#6b7280";
+Chart.defaults.borderColor = "#ececec";
+
+function lineChart(id, labels, sales, profit) {
+  return new Chart(document.getElementById(id), {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        { label: "Sales", data: sales, borderColor: "#111111", backgroundColor: "rgba(17,17,17,0.06)", fill: true, tension: 0.3, pointRadius: 0, borderWidth: 2 },
+        { label: "Profit", data: profit, borderColor: "#6366f1", backgroundColor: "transparent", tension: 0.3, pointRadius: 0, borderWidth: 1.5, borderDash: [4, 4] },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: "bottom", labels: { boxWidth: 10, boxHeight: 10, padding: 14 } },
+        tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmtUSD(c.parsed.y)}` } },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true } },
+        y: { grid: { color: "#f1f1f1" }, ticks: { callback: (v) => fmtUSD(v) } },
+      },
+    },
+  });
+}
+
+function barChart(id, labels, values, { horizontal = false, colorByPositive = false } = {}) {
+  const colors = colorByPositive
+    ? values.map(v => v >= 0 ? "#111111" : "#b91c1c")
+    : "#111111";
+  return new Chart(document.getElementById(id), {
+    type: "bar",
+    data: { labels, datasets: [{ data: values, backgroundColor: colors, borderRadius: 4, barThickness: horizontal ? 14 : "flex", maxBarThickness: 28 }] },
+    options: {
+      indexAxis: horizontal ? "y" : "x",
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (c) => fmtUSD(c.parsed[horizontal ? "x" : "y"]) } },
+      },
+      scales: horizontal
+        ? { x: { grid: { color: "#f1f1f1" }, ticks: { callback: (v) => fmtUSD(v) } }, y: { grid: { display: false } } }
+        : { x: { grid: { display: false } }, y: { grid: { color: "#f1f1f1" }, ticks: { callback: (v) => fmtUSD(v) } } },
+    },
+  });
+}
+
+function donutChart(id, labels, values) {
+  const palette = ["#111111", "#6366f1", "#9ca3af", "#d1d5db", "#374151"];
+  return new Chart(document.getElementById(id), {
+    type: "doughnut",
+    data: { labels, datasets: [{ data: values, backgroundColor: labels.map((_, i) => palette[i % palette.length]), borderWidth: 0 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: "62%",
+      plugins: {
+        legend: { position: "right", labels: { boxWidth: 10, boxHeight: 10, padding: 10 } },
+        tooltip: { callbacks: { label: (c) => `${c.label}: ${fmtUSD(c.parsed)}` } },
+      },
+    },
+  });
+}
+
+// Render charts
+lineChart("chart-trend", PAYLOAD.trend.labels, PAYLOAD.trend.sales, PAYLOAD.trend.profit);
+barChart("chart-category", PAYLOAD.by_category.labels, PAYLOAD.by_category.sales);
+donutChart("chart-region", PAYLOAD.by_region.labels, PAYLOAD.by_region.sales);
+barChart("chart-subcategory", PAYLOAD.by_subcategory.labels, PAYLOAD.by_subcategory.sales, { horizontal: true });
+barChart("chart-state", PAYLOAD.by_state.labels, PAYLOAD.by_state.sales, { horizontal: true });
+donutChart("chart-segment", PAYLOAD.by_segment.labels, PAYLOAD.by_segment.sales);
+barChart("chart-shipmode", PAYLOAD.by_shipmode.labels, PAYLOAD.by_shipmode.sales);
+
+// Sortable table
+(function () {
+  const table = document.getElementById("orders");
+  if (!table) return;
+  const tbody = table.querySelector("tbody");
+  const headers = table.querySelectorAll("th[data-key]");
+  let sortKey = null, sortDesc = true;
+
+  function parseCell(td, isNum) {
+    const t = td.textContent.trim();
+    if (isNum) return parseFloat(t.replace(/[$,]/g, ""));
+    return t.toLowerCase();
+  }
+  function rerender() {
+    const rows = Array.from(tbody.querySelectorAll("tr"));
+    const idx = Array.from(headers).findIndex(h => h.dataset.key === sortKey);
+    const isNum = headers[idx].classList.contains("num");
+    rows.sort((a, b) => {
+      const A = parseCell(a.cells[idx], isNum), B = parseCell(b.cells[idx], isNum);
+      if (A < B) return sortDesc ? 1 : -1;
+      if (A > B) return sortDesc ? -1 : 1;
+      return 0;
+    });
+    rows.forEach(r => tbody.appendChild(r));
+    headers.forEach(h => { h.classList.remove("sorted", "desc"); if (h.dataset.key === sortKey) { h.classList.add("sorted"); if (sortDesc) h.classList.add("desc"); } });
+  }
+  headers.forEach(h => h.addEventListener("click", () => {
+    if (sortKey === h.dataset.key) sortDesc = !sortDesc; else { sortKey = h.dataset.key; sortDesc = true; }
+    rerender();
+  }));
+})();
+</script>
+</body>
+</html>
