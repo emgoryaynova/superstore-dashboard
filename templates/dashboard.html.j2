@@ -110,6 +110,30 @@
 
   .table-scroll { max-height: 540px; overflow: auto; }
 
+  .managers-list { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .mgr-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--accent-soft);
+    color: var(--text);
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .returned-badge {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(185, 28, 28, 0.08);
+    color: var(--negative);
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid rgba(185, 28, 28, 0.2);
+  }
+  .returned-dash { color: var(--text-soft); }
+
   footer {
     margin-top: 40px;
     color: var(--text-soft);
@@ -137,8 +161,14 @@
       <div class="value">{{ k.value }}</div>
       {% if k.delta is not none %}
         {% set is_abs = k.delta_is_abs|default(false) %}
+        {% set inverse = k.delta_inverse|default(false) %}
         {% set d = k.delta %}
-        {% set cls = 'up' if d > 0 else ('down' if d < 0 else 'neutral') %}
+        {# для метрик типа Returns Rate "вверх" — это плохо, поэтому цвет инвертируем #}
+        {% if inverse %}
+          {% set cls = 'down' if d > 0 else ('up' if d < 0 else 'neutral') %}
+        {% else %}
+          {% set cls = 'up' if d > 0 else ('down' if d < 0 else 'neutral') %}
+        {% endif %}
         {% set arrow = '▲' if d > 0 else ('▼' if d < 0 else '·') %}
         {% if is_abs %}
           <div class="delta {{ cls }}">{{ arrow }} {{ '%+.1f' % (d * 100) }} pp vs prev 12m</div>
@@ -166,7 +196,13 @@
     </div>
     <div class="card">
       <h2>Sales by Region</h2>
-      <div class="sub">US regional breakdown</div>
+      <div class="sub">US regional breakdown
+        {% if managers %}
+          <span class="managers-list">
+            {% for region, mgr in managers.items() %}<span class="mgr-pill">{{ region }} — {{ mgr }}</span>{% endfor %}
+          </span>
+        {% endif %}
+      </div>
       <div class="chart-wrap"><canvas id="chart-region"></canvas></div>
     </div>
   </section>
@@ -197,6 +233,21 @@
     </div>
   </section>
 
+  {% if returns_by_category.labels or returns_by_region.labels %}
+  <section class="grid-2">
+    <div class="card">
+      <h2>Returns Rate · Sub-Categories</h2>
+      <div class="sub">% of orders returned (top 10, min 20 orders)</div>
+      <div class="chart-wrap tall"><canvas id="chart-returns-subcat"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Returns Rate · Region</h2>
+      <div class="sub">% of orders returned by region</div>
+      <div class="chart-wrap"><canvas id="chart-returns-region"></canvas></div>
+    </div>
+  </section>
+  {% endif %}
+
   <section class="card">
     <h2>Top 50 Orders</h2>
     <div class="sub">Click any header to sort</div>
@@ -211,6 +262,7 @@
             <th data-key="category">Category</th>
             <th data-key="sales" class="num">Sales</th>
             <th data-key="profit" class="num">Profit</th>
+            <th data-key="returned">Returned</th>
           </tr>
         </thead>
         <tbody>
@@ -223,6 +275,7 @@
             <td>{{ r.category }}</td>
             <td class="num">${{ '{:,.2f}'.format(r.sales) }}</td>
             <td class="num {{ 'neg' if r.profit < 0 else '' }}">${{ '{:,.2f}'.format(r.profit) }}</td>
+            <td>{% if r.returned %}<span class="returned-badge">Returned</span>{% else %}<span class="returned-dash">—</span>{% endif %}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -288,6 +341,46 @@ function barChart(id, labels, values, { horizontal = false, colorByPositive = fa
   });
 }
 
+function pctBarChart(id, labels, values, extraTotals, { horizontal = true } = {}) {
+  // values приходят уже в процентах (например, 8.2)
+  const fmtPct = (v) => v.toFixed(1) + "%";
+  return new Chart(document.getElementById(id), {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [{
+        data: values,
+        backgroundColor: "#b91c1c",
+        borderRadius: 4,
+        barThickness: horizontal ? 14 : "flex",
+        maxBarThickness: 28,
+      }],
+    },
+    options: {
+      indexAxis: horizontal ? "y" : "x",
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (c) => {
+              const idx = c.dataIndex;
+              const val = c.parsed[horizontal ? "x" : "y"];
+              const t = extraTotals?.total?.[idx];
+              const r = extraTotals?.returned?.[idx];
+              if (t != null && r != null) return `${fmtPct(val)} · ${r} of ${t} orders`;
+              return fmtPct(val);
+            },
+          },
+        },
+      },
+      scales: horizontal
+        ? { x: { grid: { color: "#f1f1f1" }, ticks: { callback: (v) => v + "%" } }, y: { grid: { display: false } } }
+        : { x: { grid: { display: false } }, y: { grid: { color: "#f1f1f1" }, ticks: { callback: (v) => v + "%" } } },
+    },
+  });
+}
+
 function donutChart(id, labels, values) {
   const palette = ["#111111", "#6366f1", "#9ca3af", "#d1d5db", "#374151"];
   return new Chart(document.getElementById(id), {
@@ -311,6 +404,21 @@ barChart("chart-subcategory", PAYLOAD.by_subcategory.labels, PAYLOAD.by_subcateg
 barChart("chart-state", PAYLOAD.by_state.labels, PAYLOAD.by_state.sales, { horizontal: true });
 donutChart("chart-segment", PAYLOAD.by_segment.labels, PAYLOAD.by_segment.sales);
 barChart("chart-shipmode", PAYLOAD.by_shipmode.labels, PAYLOAD.by_shipmode.sales);
+
+if (PAYLOAD.returns_by_category && PAYLOAD.returns_by_category.labels.length) {
+  pctBarChart("chart-returns-subcat",
+              PAYLOAD.returns_by_category.labels,
+              PAYLOAD.returns_by_category.rate,
+              { total: PAYLOAD.returns_by_category.total, returned: PAYLOAD.returns_by_category.returned },
+              { horizontal: true });
+}
+if (PAYLOAD.returns_by_region && PAYLOAD.returns_by_region.labels.length) {
+  pctBarChart("chart-returns-region",
+              PAYLOAD.returns_by_region.labels,
+              PAYLOAD.returns_by_region.rate,
+              { total: PAYLOAD.returns_by_region.total, returned: PAYLOAD.returns_by_region.returned },
+              { horizontal: false });
+}
 
 // Sortable table
 (function () {

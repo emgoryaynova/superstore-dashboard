@@ -110,6 +110,30 @@
 
   .table-scroll { max-height: 540px; overflow: auto; }
 
+  .managers-list { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .mgr-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--accent-soft);
+    color: var(--text);
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .returned-badge {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(185, 28, 28, 0.08);
+    color: var(--negative);
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid rgba(185, 28, 28, 0.2);
+  }
+  .returned-dash { color: var(--text-soft); }
+
   footer {
     margin-top: 40px;
     color: var(--text-soft);
@@ -126,7 +150,7 @@
     <div class="meta">
       <span>4000 rows</span>
       <span>2023-01-01 → 2026-04-30</span>
-      <span>Updated 2026-05-02 21:14 UTC</span>
+      <span>Updated 2026-05-02 22:21 UTC</span>
     </div>
   </header>
 
@@ -138,6 +162,10 @@
       
         
         
+        
+        
+        
+          
         
         
         
@@ -155,6 +183,10 @@
         
         
         
+          
+        
+        
+        
           <div class="delta down">▼ -13.9% vs prev 12m</div>
         
       
@@ -166,6 +198,10 @@
       
         
         
+        
+        
+        
+          
         
         
         
@@ -183,6 +219,10 @@
         
         
         
+          
+        
+        
+        
           <div class="delta down">▼ -2.9% vs prev 12m</div>
         
       
@@ -197,7 +237,47 @@
         
         
         
+          
+        
+        
+        
           <div class="delta down">▼ -11.1% vs prev 12m</div>
+        
+      
+    </div>
+    
+    <div class="kpi">
+      <div class="label">Returns Rate (12m)</div>
+      <div class="value">7.1%</div>
+      
+        
+        
+        
+        
+        
+          
+        
+        
+        
+          <div class="delta up">▼ -0.4 pp vs prev 12m</div>
+        
+      
+    </div>
+    
+    <div class="kpi">
+      <div class="label">Lost Revenue (12m)</div>
+      <div class="value">$213,749</div>
+      
+        
+        
+        
+        
+        
+          
+        
+        
+        
+          <div class="delta up">▼ -3.3% vs prev 12m</div>
         
       
     </div>
@@ -218,7 +298,13 @@
     </div>
     <div class="card">
       <h2>Sales by Region</h2>
-      <div class="sub">US regional breakdown</div>
+      <div class="sub">US regional breakdown
+        
+          <span class="managers-list">
+            <span class="mgr-pill">Central — Roxanne Rodriguez</span><span class="mgr-pill">East — Chuck Magee</span><span class="mgr-pill">South — Fred Suzuki</span><span class="mgr-pill">West — Sadie Pawthorne</span>
+          </span>
+        
+      </div>
       <div class="chart-wrap"><canvas id="chart-region"></canvas></div>
     </div>
   </section>
@@ -249,6 +335,21 @@
     </div>
   </section>
 
+  
+  <section class="grid-2">
+    <div class="card">
+      <h2>Returns Rate · Sub-Categories</h2>
+      <div class="sub">% of orders returned (top 10, min 20 orders)</div>
+      <div class="chart-wrap tall"><canvas id="chart-returns-subcat"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Returns Rate · Region</h2>
+      <div class="sub">% of orders returned by region</div>
+      <div class="chart-wrap"><canvas id="chart-returns-region"></canvas></div>
+    </div>
+  </section>
+  
+
   <section class="card">
     <h2>Top 50 Orders</h2>
     <div class="sub">Click any header to sort</div>
@@ -263,6 +364,7 @@
             <th data-key="category">Category</th>
             <th data-key="sales" class="num">Sales</th>
             <th data-key="profit" class="num">Profit</th>
+            <th data-key="returned">Returned</th>
           </tr>
         </thead>
         <tbody>
@@ -275,6 +377,7 @@
             <td>Technology</td>
             <td class="num">$22,339.08</td>
             <td class="num ">$3,568.17</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -285,6 +388,7 @@
             <td>Technology</td>
             <td class="num">$22,126.07</td>
             <td class="num ">$4,946.06</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -295,6 +399,7 @@
             <td>Technology</td>
             <td class="num">$21,980.22</td>
             <td class="num ">$6,491.23</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -305,6 +410,7 @@
             <td>Technology</td>
             <td class="num">$21,945.43</td>
             <td class="num ">$3,342.74</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -315,6 +421,7 @@
             <td>Technology</td>
             <td class="num">$21,603.22</td>
             <td class="num ">$6,674.61</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -325,6 +432,7 @@
             <td>Technology</td>
             <td class="num">$21,430.50</td>
             <td class="num ">$3,112.64</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -335,6 +443,7 @@
             <td>Technology</td>
             <td class="num">$20,274.38</td>
             <td class="num ">$3,318.07</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -345,6 +454,7 @@
             <td>Technology</td>
             <td class="num">$20,019.60</td>
             <td class="num ">$5,776.50</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -355,6 +465,7 @@
             <td>Technology</td>
             <td class="num">$19,981.94</td>
             <td class="num ">$4,123.64</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -365,6 +476,7 @@
             <td>Technology</td>
             <td class="num">$19,856.58</td>
             <td class="num ">$4,414.11</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -375,6 +487,7 @@
             <td>Technology</td>
             <td class="num">$19,785.93</td>
             <td class="num ">$3,770.76</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -385,6 +498,7 @@
             <td>Technology</td>
             <td class="num">$19,702.94</td>
             <td class="num ">$5,111.42</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -395,6 +509,7 @@
             <td>Technology</td>
             <td class="num">$19,650.53</td>
             <td class="num ">$4,328.71</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -405,6 +520,7 @@
             <td>Technology</td>
             <td class="num">$19,644.53</td>
             <td class="num ">$3,464.48</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -415,6 +531,7 @@
             <td>Technology</td>
             <td class="num">$19,385.33</td>
             <td class="num ">$4,043.76</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -425,6 +542,7 @@
             <td>Technology</td>
             <td class="num">$19,166.08</td>
             <td class="num ">$2,902.43</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -435,6 +553,7 @@
             <td>Technology</td>
             <td class="num">$19,005.07</td>
             <td class="num ">$5,898.06</td>
+            <td><span class="returned-badge">Returned</span></td>
           </tr>
           
           <tr>
@@ -445,6 +564,7 @@
             <td>Technology</td>
             <td class="num">$18,949.98</td>
             <td class="num ">$6,541.36</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -455,6 +575,7 @@
             <td>Technology</td>
             <td class="num">$18,454.86</td>
             <td class="num ">$5,491.15</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -465,6 +586,7 @@
             <td>Technology</td>
             <td class="num">$18,412.50</td>
             <td class="num ">$5,337.46</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -475,6 +597,7 @@
             <td>Technology</td>
             <td class="num">$18,195.34</td>
             <td class="num ">$3,464.35</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -485,6 +608,7 @@
             <td>Technology</td>
             <td class="num">$17,809.10</td>
             <td class="num ">$2,801.80</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -495,6 +619,7 @@
             <td>Furniture</td>
             <td class="num">$17,748.66</td>
             <td class="num ">$5,532.29</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -505,6 +630,7 @@
             <td>Technology</td>
             <td class="num">$17,742.05</td>
             <td class="num ">$4,713.10</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -515,6 +641,7 @@
             <td>Furniture</td>
             <td class="num">$17,563.05</td>
             <td class="num ">$3,709.77</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -525,6 +652,7 @@
             <td>Furniture</td>
             <td class="num">$17,492.29</td>
             <td class="num ">$4,029.63</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -535,6 +663,7 @@
             <td>Technology</td>
             <td class="num">$17,367.73</td>
             <td class="num ">$4,113.81</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -545,6 +674,7 @@
             <td>Furniture</td>
             <td class="num">$17,285.04</td>
             <td class="num ">$3,445.22</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -555,6 +685,7 @@
             <td>Technology</td>
             <td class="num">$17,258.42</td>
             <td class="num ">$3,582.37</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -565,6 +696,7 @@
             <td>Furniture</td>
             <td class="num">$17,074.24</td>
             <td class="num ">$4,184.73</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -575,6 +707,7 @@
             <td>Technology</td>
             <td class="num">$17,061.65</td>
             <td class="num ">$2,609.55</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -585,6 +718,7 @@
             <td>Technology</td>
             <td class="num">$17,007.02</td>
             <td class="num ">$4,178.00</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -595,6 +729,7 @@
             <td>Technology</td>
             <td class="num">$16,720.92</td>
             <td class="num ">$1,735.15</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -605,6 +740,7 @@
             <td>Technology</td>
             <td class="num">$16,717.58</td>
             <td class="num ">$3,672.64</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -615,6 +751,7 @@
             <td>Technology</td>
             <td class="num">$16,637.47</td>
             <td class="num ">$5,745.47</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -625,6 +762,7 @@
             <td>Furniture</td>
             <td class="num">$16,444.56</td>
             <td class="num ">$3,805.28</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -635,6 +773,7 @@
             <td>Technology</td>
             <td class="num">$16,418.02</td>
             <td class="num ">$3,291.24</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -645,6 +784,7 @@
             <td>Technology</td>
             <td class="num">$16,409.75</td>
             <td class="num ">$2,388.74</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -655,6 +795,7 @@
             <td>Technology</td>
             <td class="num">$16,339.72</td>
             <td class="num ">$3,570.25</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -665,6 +806,7 @@
             <td>Technology</td>
             <td class="num">$16,138.97</td>
             <td class="num ">$2,971.73</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -675,6 +817,7 @@
             <td>Technology</td>
             <td class="num">$16,126.88</td>
             <td class="num ">$3,024.21</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -685,6 +828,7 @@
             <td>Technology</td>
             <td class="num">$16,059.86</td>
             <td class="num ">$1,408.97</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -695,6 +839,7 @@
             <td>Technology</td>
             <td class="num">$16,008.12</td>
             <td class="num ">$4,968.96</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -705,6 +850,7 @@
             <td>Furniture</td>
             <td class="num">$15,932.33</td>
             <td class="num ">$4,644.12</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -715,6 +861,7 @@
             <td>Technology</td>
             <td class="num">$15,931.96</td>
             <td class="num ">$3,803.38</td>
+            <td><span class="returned-badge">Returned</span></td>
           </tr>
           
           <tr>
@@ -725,6 +872,7 @@
             <td>Technology</td>
             <td class="num">$15,910.48</td>
             <td class="num neg">$-594.49</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -735,6 +883,7 @@
             <td>Technology</td>
             <td class="num">$15,902.20</td>
             <td class="num ">$2,445.06</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -745,6 +894,7 @@
             <td>Technology</td>
             <td class="num">$15,760.07</td>
             <td class="num ">$3,927.87</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -755,6 +905,7 @@
             <td>Furniture</td>
             <td class="num">$15,595.36</td>
             <td class="num ">$2,748.31</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
           <tr>
@@ -765,6 +916,7 @@
             <td>Furniture</td>
             <td class="num">$15,557.68</td>
             <td class="num ">$3,073.90</td>
+            <td><span class="returned-dash">—</span></td>
           </tr>
           
         </tbody>
@@ -776,7 +928,7 @@
 </div>
 
 <script>
-const PAYLOAD = {"trend": {"labels": ["May 2024", "Jun 2024", "Jul 2024", "Aug 2024", "Sep 2024", "Oct 2024", "Nov 2024", "Dec 2024", "Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026"], "sales": [218928.71, 240907.04, 228674.23, 292087.53, 272606.36, 354708.22, 168301.96, 255565.62, 315928.02, 219924.64, 275764.72, 265782.34, 194714.06, 213887.24, 201555.97, 291398.45, 240599.53, 259102.64, 170973.41, 255414.86, 233236.59, 214780.2, 229118.24, 177305.24], "profit": [30445.0, 46093.47, 30158.36, 45077.34, 37741.25, 46989.45, 28661.02, 34117.84, 49089.9, 45757.98, 51545.7, 40964.37, 25307.98, 33681.32, 29027.15, 48447.16, 25688.99, 42947.94, 34710.06, 30953.41, 46216.27, 42600.31, 35714.67, 23911.76]}, "by_category": {"labels": ["Technology", "Furniture", "Office Supplies"], "sales": [4634643.56, 3482244.92, 1386911.8], "profit": [717739.7, 558925.85, 225537.05]}, "by_subcategory": {"labels": ["Copiers", "Phones", "Machines", "Accessories", "Chairs", "Tables", "Bookcases", "Furnishings", "Paper", "Art"], "sales": [1187617.0, 1160721.36, 1159694.08, 1126611.12, 892950.24, 891644.4, 863600.3, 834049.98, 194997.65, 155233.06], "profit": [185348.77, 162771.35, 218203.67, 151415.91, 148064.92, 144052.91, 144706.48, 122101.54, 34526.69, 25859.78]}, "by_region": {"labels": ["West", "East", "South", "Central"], "sales": [2535673.87, 2441137.25, 2396019.97, 2130969.2], "profit": [396085.77, 400466.32, 366850.78, 338799.74]}, "by_segment": {"labels": ["Consumer", "Corporate", "Home Office"], "sales": [4721623.38, 2967911.85, 1814265.06], "profit": [758172.71, 465918.74, 278111.15]}, "by_state": {"labels": ["Pennsylvania", "Ohio", "Kentucky", "Nevada", "Tennessee", "Arizona", "Oregon", "Washington", "Louisiana", "California"], "sales": [618229.98, 540066.19, 530861.94, 529156.97, 517078.52, 511904.88, 507454.39, 503418.02, 496626.47, 483739.62], "profit": [96336.34, 84743.81, 86098.33, 74046.51, 85995.42, 76703.73, 79774.96, 78490.49, 71292.33, 87070.08]}, "by_shipmode": {"labels": ["Standard Class", "Second Class", "First Class", "Same Day"], "sales": [5576747.29, 1990835.79, 1320081.52, 616135.69], "profit": [904807.88, 274386.36, 212411.72, 110596.65]}};
+const PAYLOAD = {"trend": {"labels": ["May 2024", "Jun 2024", "Jul 2024", "Aug 2024", "Sep 2024", "Oct 2024", "Nov 2024", "Dec 2024", "Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025", "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025", "Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026"], "sales": [218928.71, 240907.04, 228674.23, 292087.53, 272606.36, 354708.22, 168301.96, 255565.62, 315928.02, 219924.64, 275764.72, 265782.34, 194714.06, 213887.24, 201555.97, 291398.45, 240599.53, 259102.64, 170973.41, 255414.86, 233236.59, 214780.2, 229118.24, 177305.24], "profit": [30445.0, 46093.47, 30158.36, 45077.34, 37741.25, 46989.45, 28661.02, 34117.84, 49089.9, 45757.98, 51545.7, 40964.37, 25307.98, 33681.32, 29027.15, 48447.16, 25688.99, 42947.94, 34710.06, 30953.41, 46216.27, 42600.31, 35714.67, 23911.76]}, "by_category": {"labels": ["Technology", "Furniture", "Office Supplies"], "sales": [4634643.56, 3482244.92, 1386911.8], "profit": [717739.7, 558925.85, 225537.05]}, "by_subcategory": {"labels": ["Copiers", "Phones", "Machines", "Accessories", "Chairs", "Tables", "Bookcases", "Furnishings", "Paper", "Art"], "sales": [1187617.0, 1160721.36, 1159694.08, 1126611.12, 892950.24, 891644.4, 863600.3, 834049.98, 194997.65, 155233.06], "profit": [185348.77, 162771.35, 218203.67, 151415.91, 148064.92, 144052.91, 144706.48, 122101.54, 34526.69, 25859.78]}, "by_region": {"labels": ["West", "East", "South", "Central"], "sales": [2535673.87, 2441137.25, 2396019.97, 2130969.2], "profit": [396085.77, 400466.32, 366850.78, 338799.74]}, "by_segment": {"labels": ["Consumer", "Corporate", "Home Office"], "sales": [4721623.38, 2967911.85, 1814265.06], "profit": [758172.71, 465918.74, 278111.15]}, "by_state": {"labels": ["Pennsylvania", "Ohio", "Kentucky", "Nevada", "Tennessee", "Arizona", "Oregon", "Washington", "Louisiana", "California"], "sales": [618229.98, 540066.19, 530861.94, 529156.97, 517078.52, 511904.88, 507454.39, 503418.02, 496626.47, 483739.62], "profit": [96336.34, 84743.81, 86098.33, 74046.51, 85995.42, 76703.73, 79774.96, 78490.49, 71292.33, 87070.08]}, "by_shipmode": {"labels": ["Standard Class", "Second Class", "First Class", "Same Day"], "sales": [5576747.29, 1990835.79, 1320081.52, 616135.69], "profit": [904807.88, 274386.36, 212411.72, 110596.65]}, "returns_by_category": {"labels": ["Machines", "Bookcases", "Tables", "Phones", "Labels", "Paper", "Appliances", "Envelopes", "Fasteners", "Chairs"], "rate": [16.75, 14.51, 13.3, 10.26, 8.59, 7.89, 6.62, 6.43, 6.04, 5.82], "returned": [35, 28, 25, 20, 22, 25, 18, 18, 16, 11], "total": [209, 193, 188, 195, 256, 317, 272, 280, 265, 189]}, "returns_by_region": {"labels": ["West", "Central", "South", "East"], "rate": [8.23, 7.91, 7.51, 6.61], "returned": [83, 78, 79, 63], "total": [1009, 986, 1052, 953]}, "managers": {"Central": "Roxanne Rodriguez", "East": "Chuck Magee", "South": "Fred Suzuki", "West": "Sadie Pawthorne"}};
 
 const fmtUSD = (v) => "$" + (v).toLocaleString("en-US", { maximumFractionDigits: 0 });
 const baseFont = { family: '-apple-system, BlinkMacSystemFont, Inter, sans-serif', size: 11 };
@@ -830,6 +982,46 @@ function barChart(id, labels, values, { horizontal = false, colorByPositive = fa
   });
 }
 
+function pctBarChart(id, labels, values, extraTotals, { horizontal = true } = {}) {
+  // values приходят уже в процентах (например, 8.2)
+  const fmtPct = (v) => v.toFixed(1) + "%";
+  return new Chart(document.getElementById(id), {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [{
+        data: values,
+        backgroundColor: "#b91c1c",
+        borderRadius: 4,
+        barThickness: horizontal ? 14 : "flex",
+        maxBarThickness: 28,
+      }],
+    },
+    options: {
+      indexAxis: horizontal ? "y" : "x",
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (c) => {
+              const idx = c.dataIndex;
+              const val = c.parsed[horizontal ? "x" : "y"];
+              const t = extraTotals?.total?.[idx];
+              const r = extraTotals?.returned?.[idx];
+              if (t != null && r != null) return `${fmtPct(val)} · ${r} of ${t} orders`;
+              return fmtPct(val);
+            },
+          },
+        },
+      },
+      scales: horizontal
+        ? { x: { grid: { color: "#f1f1f1" }, ticks: { callback: (v) => v + "%" } }, y: { grid: { display: false } } }
+        : { x: { grid: { display: false } }, y: { grid: { color: "#f1f1f1" }, ticks: { callback: (v) => v + "%" } } },
+    },
+  });
+}
+
 function donutChart(id, labels, values) {
   const palette = ["#111111", "#6366f1", "#9ca3af", "#d1d5db", "#374151"];
   return new Chart(document.getElementById(id), {
@@ -853,6 +1045,21 @@ barChart("chart-subcategory", PAYLOAD.by_subcategory.labels, PAYLOAD.by_subcateg
 barChart("chart-state", PAYLOAD.by_state.labels, PAYLOAD.by_state.sales, { horizontal: true });
 donutChart("chart-segment", PAYLOAD.by_segment.labels, PAYLOAD.by_segment.sales);
 barChart("chart-shipmode", PAYLOAD.by_shipmode.labels, PAYLOAD.by_shipmode.sales);
+
+if (PAYLOAD.returns_by_category && PAYLOAD.returns_by_category.labels.length) {
+  pctBarChart("chart-returns-subcat",
+              PAYLOAD.returns_by_category.labels,
+              PAYLOAD.returns_by_category.rate,
+              { total: PAYLOAD.returns_by_category.total, returned: PAYLOAD.returns_by_category.returned },
+              { horizontal: true });
+}
+if (PAYLOAD.returns_by_region && PAYLOAD.returns_by_region.labels.length) {
+  pctBarChart("chart-returns-region",
+              PAYLOAD.returns_by_region.labels,
+              PAYLOAD.returns_by_region.rate,
+              { total: PAYLOAD.returns_by_region.total, returned: PAYLOAD.returns_by_region.returned },
+              { horizontal: false });
+}
 
 // Sortable table
 (function () {

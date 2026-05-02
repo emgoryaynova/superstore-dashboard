@@ -81,11 +81,50 @@ for i in range(1, 4001):
         "Profit": profit,
     })
 
-out = Path(__file__).resolve().parent.parent / "sample_data" / "superstore_sample.csv"
-out.parent.mkdir(parents=True, exist_ok=True)
+sample_dir = Path(__file__).resolve().parent.parent / "sample_data"
+sample_dir.mkdir(parents=True, exist_ok=True)
+
+out = sample_dir / "superstore_sample.csv"
 with out.open("w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
     w.writeheader()
     w.writerows(rows)
-
 print(f"Wrote {len(rows)} rows to {out}")
+
+# Returns: ~7% заказов с возвратом, причём убыточные заказы возвращают чаще,
+# и в категориях Furniture / Tables / Bookcases возвратов больше.
+returned_orders = []
+seen = set()
+for r in rows:
+    if r["Order ID"] in seen:
+        continue
+    seen.add(r["Order ID"])
+    base_p = 0.05
+    if r["Profit"] < 0:
+        base_p += 0.10
+    if r["Sub-Category"] in ("Tables", "Bookcases", "Machines"):
+        base_p += 0.08
+    if random.random() < base_p:
+        returned_orders.append(r["Order ID"])
+
+returns_path = sample_dir / "returns_sample.csv"
+with returns_path.open("w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerow(["Order ID", "Returned"])
+    for oid in returned_orders:
+        w.writerow([oid, "Yes"])
+print(f"Wrote {len(returned_orders)} returned orders to {returns_path}")
+
+# People: справочник Region → Regional Manager
+people_path = sample_dir / "people_sample.csv"
+people_rows = [
+    ("Regional Manager", "Region"),
+    ("Sadie Pawthorne", "West"),
+    ("Chuck Magee", "East"),
+    ("Roxanne Rodriguez", "Central"),
+    ("Fred Suzuki", "South"),
+]
+with people_path.open("w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerows(people_rows)
+print(f"Wrote {len(people_rows) - 1} managers to {people_path}")
